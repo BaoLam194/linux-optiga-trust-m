@@ -12,7 +12,7 @@
 #include <openssl/params.h>
 #include <openssl/crypto.h>
 #include <openssl/prov_ssl.h>
-
+#include <openssl/provider.h>
 
 #include <sys/ipc.h>
 #include <sys/shm.h>
@@ -520,7 +520,9 @@ static void trustm_teardown(void *provctx)
     
     trustm_ctx->me_crypt = NULL;
     
-    trustmProvider_Close();    
+    trustmProvider_Close();
+    OSSL_PROVIDER_unload(trustm_ctx->md_prov);
+    OSSL_LIB_CTX_free(trustm_ctx->md_libctx);
     OSSL_LIB_CTX_free(trustm_ctx->libctx);
     OPENSSL_clear_free(trustm_ctx, sizeof(trustm_ctx_t));   
     pal_shm_mutex_release(&ssl_mutex);
@@ -638,7 +640,9 @@ OPENSSL_EXPORT int OSSL_provider_init(const OSSL_CORE_HANDLE *handle, const OSSL
         return 0;
     }
     
-    
+    trustm_ctx->md_libctx = OSSL_LIB_CTX_new();
+    if (trustm_ctx->md_libctx != NULL)
+        trustm_ctx->md_prov = OSSL_PROVIDER_load(trustm_ctx->md_libctx, "default");
     // Init trust m chip
     pal_shm_mutex_acquire(&ssl_mutex,"/ssl-mutex");
     do {

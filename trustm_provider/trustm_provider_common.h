@@ -131,6 +131,8 @@ typedef struct trustm_ctx_str
 // for openssl stuff
   const OSSL_CORE_HANDLE *core;
   OSSL_LIB_CTX *libctx;  
+  OSSL_LIB_CTX *md_libctx;
+  OSSL_PROVIDER *md_prov;
 } trustm_ctx_t;
 
 //extern
