@@ -5,7 +5,7 @@ source config.sh
 rm temp*.*
 rm *.bin
 rm *.sig
-rm key.pem
+rm *.pem
 set -e
 
 
